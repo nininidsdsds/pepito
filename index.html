@@ -77,6 +77,27 @@
   /* opt-in chrome: ?stats=1 shows the live status line, ?saves=1 the saves button */
   #fps { position: fixed; left: 6px; top: 4px; z-index: 3; color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 0 3px #000; }
   #saves-btn { position: fixed; right: 6px; top: 4px; z-index: 3; font-size: 12px; padding: 2px 8px; opacity: .7; }
+  
+  #fullscreen-btn {
+    position: fixed;
+    right: 68px;
+    top: 4px;
+    z-index: 3;
+    font-size: 14px;
+    padding: 6px 12px;
+    opacity: 0.85;
+    touch-action: manipulation;
+  }
+  main:-webkit-full-screen {
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+  }
+  :fullscreen ~ #fullscreen-btn, :-webkit-full-screen ~ #fullscreen-btn {
+    display: none;
+  }
+
+  
   #error { position: absolute; left: 4%; right: 4%; bottom: 4%; max-height: 60%; overflow: auto; background: rgba(33, 27, 23, .97); border: 1px solid var(--err); border-radius: 6px; padding: 10px 12px; box-sizing: border-box; }
   #error h3 { margin: 0 0 6px; font-size: 14px; color: var(--err); }
   #error.ended h3 { color: var(--ok); }
@@ -169,6 +190,7 @@
   </div>
 </main>
 <div id="fps" hidden></div>
+<button id="fullscreen-btn" type="button">Pantalla completa</button>
 <button id="saves-btn" type="button" hidden title="Export, import or reset the saves this browser keeps">Saves</button>
 <dialog id="saves">
   <h3>Saves</h3>
@@ -1059,5 +1081,36 @@ function isaacRecipeDecode(src, vorbis) {
   document.body.appendChild(s);
 })();
 </script>
+
+<script>
+  const fsBtn = document.getElementById('fullscreen-btn');
+  const mainEl = document.querySelector('main');
+
+  fsBtn.addEventListener('click', async () => {
+    try {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (mainEl.requestFullscreen) {
+          await mainEl.requestFullscreen();
+        } else if (mainEl.webkitRequestFullscreen) {
+          await mainEl.webkitRequestFullscreen();
+        } else {
+          mainEl.style.position = 'fixed';
+          mainEl.style.inset = '0';
+          mainEl.style.width = '100vw';
+          mainEl.style.height = '100dvh';
+          mainEl.style.zIndex = '9999';
+          fsBtn.style.display = 'none';
+          window.scrollTo(0, 1);
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(() => {});
+        }
+      }
+    } catch (err) {
+      console.warn(err);
+    }
+  });
+</script>
+  
 </body>
 </html>
